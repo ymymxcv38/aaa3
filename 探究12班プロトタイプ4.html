@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hometown Hub</title>
+
+  <style>
+    /* 全体設定 */
+    body {
+      font-family: "Inter", "Hiragino Sans", sans-serif;
+      background: #f6faf7;
+      margin: 0;
+      padding: 0;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+
+    /* ヘッダー */
+    header {
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      border-bottom: 1px solid #e4e4e4;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 36px;
+      height: 36px;
+      background: #4bb76a;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    nav a {
+      margin-left: 25px;
+      text-decoration: none;
+      color: #4a4a4a;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    nav a:hover, nav a.active {
+      background: #e9f7ef;
+      color: #4bb76a;
+    }
+
+    /* コンテナ */
+    .container {
+      padding: 30px 20px; /* パディングを調整してレスポンシブに近づける */
+      max-width: 1000px; /* 最大幅を少し狭くしてコンテンツに集中 */
+      margin: 0 auto;
+    }
+    
+    @media (min-width: 768px) {
+        .container {
+            padding: 30px 50px;
+        }
+    }
+
+
+    h1 { font-size: 28px; margin-bottom: 10px; }
+    h2 { font-size: 22px; margin-top: 40px; margin-bottom: 15px;}
+
+    /* カードデザインの統一 */
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.08); /* シャドウを強調 */
+    }
+
+    /* ボタン */
+    .green-btn {
+      background: #4bb76a;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+    .green-btn:hover {
+        background: #3a9b55;
+        transform: translateY(-1px);
+    }
+
+    /* タスクアイテム */
+    .task-item {
+      background: white; /* 背景を白にしてカードとの統一感を出す */
+      border: 1px solid #e9f7ef;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 5px solid #4bb76a; /* アクセントカラー */
+      font-weight: 500;
+    }
+
+    .task-item small {
+      color: #777;
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    /* プロジェクト詳細ヘッダー */
+    .project-header {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+    }
+
+    /* AI Generator Specific Styles (デザイン大幅調整) */
+    #generator-section {
+      background: #fdfdfd;
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      box-shadow: 0 8px 20px rgba(75, 183, 106, 0.15); /* 緑の影でAI感を出す */
+    }
+    
+    #generator-section h2 {
+        margin-top:0; 
+        font-size:24px; 
+        color:#4bb76a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    #generator-section textarea {
+      width: calc(100% - 30px);
+      height: 120px;
+      padding: 15px;
+      border: 2px solid #c9ebd8;
+      border-radius: 10px;
+      resize: none;
+      font-size: 16px;
+      margin-bottom: 15px;
+      transition: border-color 0.3s;
+    }
+    #generator-section textarea:focus {
+        border-color: #4bb76a;
+        outline: none;
+    }
+
+    .ai-loading {
+      margin-top: 10px;
+      font-weight: 600;
+      color: #4bb76a;
+      transition: opacity 0.3s;
+    }
+
+    #generated-tasks {
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid #eee;
+    }
+    
+    .ai-task-header {
+      font-size: 18px;
+      font-weight: bold;
+      color: #387c53;
+      margin-bottom: 15px;
+    }
+
+    /* ページ切り替え（SPA風） */
+    .page { display: none; }
+    .active-page { display: block; }
+
+    /* アチーブメント */
+    .achievement {
+      background: #eef9ff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 5px solid #4aa3ff;
+      font-weight: 500;
+      color: #1a1a1a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .achievement span {
+        font-weight: bold;
+        color: #4aa3ff;
+        margin-right: 5px;
+    }
+  </style>
+
+  <script>
+    // --- State and Page Logic ---
+    let tasksGenerated = false; 
+
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active-page"));
+      document.getElementById(id).classList.add("active-page");
+
+      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+      document.getElementById("nav-" + id).classList.add("active");
+    }
+
+    window.onload = () => showPage("home");
+    
+    // Custom Alert Function (Non-blocking UI)
+    function customAlert(message) {
+        const alertBox = document.createElement('div');
+        alertBox.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #d9534f;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            transform: translateY(-20px);
+        `;
+        alertBox.textContent = message;
+        document.body.appendChild(alertBox);
+
+        setTimeout(() => {
+            alertBox.style.opacity = 1;
+            alertBox.style.transform = 'translateY(0)';
+        }, 10);
+
+        setTimeout(() => {
+            alertBox.style.opacity = 0;
+            alertBox.style.transform = 'translateY(-20px)';
+            alertBox.addEventListener('transitionend', () => alertBox.remove());
+        }, 3000);
+    }
+
+    // --- AI Generator Logic ---
+    function generateTasks() {
+      const inputEl = document.getElementById('project-problem-input');
+      const loadingEl = document.getElementById('ai-loading');
+      const outputEl = document.getElementById('generated-tasks');
+      
+      const problem = inputEl.value.trim();
+
+      if (problem === "") {
+        customAlert("課題を入力してください。");
+        return;
+      }
+      
+      // 1. Loading State
+      loadingEl.innerHTML = '🧠 AIが課題を分析し、**リモートタスク**に分解中...';
+      outputEl.innerHTML = '';
+      
+      // 2. Simulate API Call
+      setTimeout(() => {
+        loadingEl.textContent = "";
+        
+        // 3. Define the generated tasks based on the core model
+        const generatedHtml = `
+          <div class="ai-task-header">🎯 AIの分析結果：リモートで可能なマイクロタスク</div>
+          <div id="newly-generated-tasks">
+            <div class="task-item">
+              📝 **投稿文の下書き作成** (AIが5案生成) 
+              <small>学生の作業：最も適した案を選び、地域特有の表現を調整する。推定時間：5分</small>
+            </div>
+            <div class="task-item">
+              🖼️ **店主がアップロードした写真の選別** (AIがベスト3を推奨) 
+              <small>学生の作業：AI推奨の3枚を承認、または理由をつけて別の写真を選ぶ。推定時間：8分</small>
+            </div>
+            <div class="task-item">
+              🎵 **リール用BGM選定** (AIが著作権フリー音源を提案) 
+              <small>学生の作業：提案された音源の雰囲気を確認し、最終承認する。推定時間：7分</small>
+            </div>
+          </div>
+          <div style="margin-top:25px; text-align: center;">
+            <button class="green-btn" onclick="applyGeneratedTasks()" style="margin-top:0;">✅ 生成されたタスクをプロジェクトに適用する</button>
+          </div>
+        `;
+
+        outputEl.innerHTML = generatedHtml;
+        tasksGenerated = true;
+        
+      }, 2500); // 2.5秒の遅延で生成をシミュレート
+    }
+    
+    // --- Apply Generated Tasks to the Main Project Page ---
+    function applyGeneratedTasks() {
+      const newTasksEl = document.getElementById('newly-generated-tasks');
+      const taskListContainer = document.getElementById('task-list-container');
+      
+      if (newTasksEl && taskListContainer) {
+        // 新しいタスクリストをメインのリストとして設定 (装飾テキストを削除)
+        taskListContainer.innerHTML = newTasksEl.innerHTML.replace(/\*\*/g, '').replace(/<div class="task-item"/g, '<div class="task-item" style="opacity:0.5; transition: opacity 0.5s;"'); 
+        
+        // 適用完了のフィードバック
+        const generatorSection = document.getElementById('generator-section');
+        generatorSection.style.backgroundColor = '#e9f7ef'; // 成功時の色に一時変更
+        
+        const outputEl = document.getElementById('generated-tasks');
+        outputEl.innerHTML = '<p style="color:#4bb76a; font-weight:bold; text-align:center;">✅ 新しいマイクロタスクが「喫茶・よねこ」プロジェクトに適用されました！</p>';
+
+        // フェードインアニメーション
+        setTimeout(() => {
+             document.querySelectorAll('#task-list-container .task-item').forEach(item => {
+                item.style.opacity = 1;
+            });
+        }, 100); 
+
+        setTimeout(() => {
+          // 元のAIセクションの色に戻す
+          generatorSection.style.backgroundColor = '#fdfdfd';
+        }, 1500);
+        
+        // 課題表示を更新
+        document.getElementById('current-problem-card').innerHTML = "若い客層を取り込むためのリール投稿戦略の立案と実行。";
+      }
+    }
+    
+    // Custom Alertの代わりに標準のalert()を使用していた箇所を修正
+    window.alert = customAlert;
+
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-box">HH</div>
+      Hometown Hub
+    </div>
+
+    <nav>
+      <a id="nav-home" onclick="showPage('home')">ホーム</a>
+      <a id="nav-project" onclick="showPage('project')">プロジェクト</a>
+      <a id="nav-mypage" onclick="showPage('mypage')">マイページ</a>
+    </nav>
+  </header>
+
+  <!-- ============================
+      ① HOME
+  ============================ -->
+  <div id="home" class="page container">
+
+    <h1>鳥取の小さな店を、大学生とAIで応援する</h1>
+    <p>SNS運用（Instagramリール）に特化した1ヶ月プロジェクト。完全リモートで貢献できます。</p>
+
+    <a class="green-btn" onclick="showPage('project')">喫茶店プロジェクトを見る</a>
+
+    <h2>マイクロタスク（リモート作業）</h2>
+
+    <div class="task-item">
+      📤 地元がアップロードした写真を整理する
+      <small>推定時間：10分</small>
+    </div>
+    <div class="task-item">
+      ✏️ AIが生成した投稿文をレビューして修正
+      <small>推定時間：8分</small>
+    </div>
+    <div class="task-item">
+      🎨 写真に簡単なフィルター・テロップ追加
+      <small>推定時間：12分</small>
+    </div>
+    <div class="task-item">
+      📊 投稿の反応データをAI要約で確認
+      <small>推定時間：6分</small>
+    </div>
+  </div>
+
+  <!-- ============================
+      ② プロジェクト詳細
+  ============================ -->
+  <div id="project" class="page container">
+
+    <div class="project-header">
+        <h1>喫茶・よねこ（サンプル）</h1>
+        <p>米子の小さな喫茶店。SNSが苦手で困っている店主を、AIと学生が完全リモートで支援。</p>
+        <p style="color:#555; font-size:14px; margin-top: 10px;">
+            <span style="font-weight: bold; color: #4bb76a;">ステータス:</span> 進行中 &middot; 
+            <span style="font-weight: bold; color: #4bb76a;">期限:</span> 2025/12/31 &middot; 
+            <span style="font-weight: bold; color: #4bb76a;">貢献者:</span> 3名 (定員5名)
+        </p>
+    </div>
+    
+    <!-- MODIFIED: AI生成UIセクション (デザイン・構造改善) -->
+    <div id="generator-section">
+        <h2><span style="font-size: 28px;">&#x1F9E0;</span> AIタスク自動生成</h2>
+        <p style="font-size:14px; margin-bottom: 20px; color:#555;">
+            **【デモ】** 地域側の具体的な課題を入力すると、AIが即座に**リモートで可能な学生向けマイクロタスク**に分解・提案します。
+        </p>
+        
+        <textarea id="project-problem-input" placeholder="例: 「常連客は多いが、若い客が増えない。特にリール動画の作り方が分からない。」と入力してください。"></textarea>
+        
+        <div style="text-align: center;">
+             <button class="green-btn" style="margin-top:0;" onclick="generateTasks()">タスクをAIに分解させる</button>
+        </div>
+        
+        <div id="ai-loading" class="ai-loading" style="text-align: center;"></div>
+
+        <div id="generated-tasks">
+          <!-- 生成されたタスクはここに追加されます -->
+        </div>
+    </div>
+    <!-- MODIFIED END -->
+
+    <h2>AIが言語化した課題（現状）</h2>
+
+    <div class="card" id="current-problem-card">
+      写真の魅力が弱く、お店の雰囲気が伝わりにくい。
+    </div>
+
+    <h2>AIが作成したマイクロタスク（学生向け）</h2>
+    <div id="task-list-container">
+        <!-- AI生成UIからタスクが適用されるまでは、初期タスクを表示 -->
+        <div class="task-item">📤 店主がアップした写真をカテゴリ別に整理</div>
+        <div class="task-item">🎨 『雰囲気UPフィルター』をAI推奨設定で適用</div>
+        <div class="task-item">✏️ 投稿文（AI案）を自然な表現に整える</div>
+        <div class="task-item">📅 投稿スケジュールをAIが提案 → 学生が承認</div>
+        <div class="task-item">📊 過去投稿のAI自動分析 → 学生が最終チェック</div>
+    </div>
+
+
+    <h2>学生の役割（プロジェクト概要）</h2>
+
+    <div class="card">
+      <ol>
+        <li>地元から届いた写真の選別</li>
+        <li>簡単な編集（明るさ調整・テロップ）</li>
+        <li>投稿文を編集（AI下書きを調整）</li>
+        <li>投稿タイミングとタグ最適化</li>
+        <li>月次レポートの最終仕上げ</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ============================
+      ③ マイページ（アチーブメント）
+  ============================ -->
+  <div id="mypage" class="page container">
+
+    <h1>マイページ</h1>
+    <p>あなたの貢献度に応じて、AIが自動で実績を付与します。</p>
+
+    <h2>アチーブメント</h2>
+
+    <div class="achievement"><span>🏅</span> リール動画 編集Lv1（3件編集）</div>
+    <div class="achievement"><span>✨</span> 写真仕分けマスター（50枚処理）</div>
+    <div class="achievement"><span>📊</span> データ分析サポーター（AI要約のレビュー3回）</div>
+    <div class="achievement"><span>💬</span> 投稿文クリエイター（修正5件）</div>
+
+    <h2>実績証明書（自動生成）</h2>
+
+    <div class="card">
+      完了したプロジェクトは、職務経歴書に使える「実績証明書」としてPDF化できます。
+    </div>
+  </div>
+</body>
+</html>
